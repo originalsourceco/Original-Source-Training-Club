@@ -327,26 +327,33 @@
   @media (max-width: 600px) {
     .offers { grid-template-columns: 1fr; }
   }
-  /* Splash: the Original Source wordmark on white while the page and its photo load, and again when leaving for another page */
+  /* Splash: a white cover while the page and its photo load, and when leaving for another page.
+     The Original Source wordmark shows on it only on the homepage, the first time in a visit. */
   #splash { display: none; }
   html.js #splash { display: grid; place-items: center; position: fixed; inset: 0; z-index: 1000; background: #fff; color: #000; opacity: 1; transition: opacity .5s ease; }
   html.js.loaded #splash { opacity: 0; pointer-events: none; }
   html.js.loaded.leaving #splash { opacity: 1; pointer-events: auto; transition-duration: .3s; }
-  #splash span { font-family: var(--font); font-weight: 500; font-size: clamp(44px, 7vw, 76px); line-height: .98; letter-spacing: -.02em; }
+  #splash span { display: none; font-family: var(--font); font-weight: 500; font-size: clamp(30px, 5vw, 56px); line-height: 1; letter-spacing: -.02em; white-space: nowrap; }
+  html.mark #splash span { display: block; }
   @media (prefers-reduced-motion: reduce) { html.js #splash { transition: none; } }
 </style>
 <link rel="prefetch" href="/img/inside-hero-gym.jpg" as="image">
 <script>
-/* Splash: show the wordmark until the hero photo is ready (at least 0.45s, at most 3s), then fade it away.
-   Clicking through to another page on this site fades the wordmark back in first, so both sides match. */
+/* Splash: a white cover until the hero photo is ready (at most 3s), then it fades away.
+   On the homepage, the first time in a visit, it shows the wordmark for at least 1s.
+   Clicking through to another page on this site fades the white cover back in first, so both sides match. */
 (function () {
-  var d = document.documentElement, start = performance.now(), done = false;
+  var d = document.documentElement, start = performance.now(), done = false, min = 0;
   d.classList.add('js');
+  try {
+    if ((location.pathname === '/' || location.pathname === '/index.html') && !sessionStorage.getItem('os-seen')) { d.classList.add('mark'); min = 1000; }
+    sessionStorage.setItem('os-seen', '1');
+  } catch (e) {}
   function reveal() {
     if (done) return; done = true;
-    setTimeout(function () { d.classList.add('loaded'); }, Math.max(0, 450 - (performance.now() - start)));
+    setTimeout(function () { d.classList.add('loaded'); }, Math.max(0, min - (performance.now() - start)));
   }
-  setTimeout(reveal, 3000);
+  setTimeout(reveal, Math.max(3000, min));
   document.addEventListener('DOMContentLoaded', function () {
     var img = document.querySelector('.hero-bg');
     var go = function () { (img.decode ? img.decode() : Promise.resolve()).catch(function () {}).then(reveal); };
@@ -357,6 +364,7 @@
       var u = new URL(a.href, location.href);
       if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search)) return;
       e.preventDefault();
+      d.classList.remove('mark');
       d.classList.add('leaving');
       setTimeout(function () { location.href = u.href; }, 320);
     });
@@ -366,7 +374,7 @@
 </script>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><span>Original<br>Source</span></div>
+<div id="splash" aria-hidden="true"><span>Original Source</span></div>
 
 <!--
   LINKS TO SET BEFORE GOING LIVE (search for these):
