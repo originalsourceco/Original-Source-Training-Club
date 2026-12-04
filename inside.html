@@ -140,38 +140,46 @@
   @media (prefers-reduced-motion: reduce) {
     .switch, .switch::after, .side { transition: none; }
   }
-  /* Page dissolve between index and inside (browsers that support view transitions) */
-  @view-transition { navigation: auto; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .55s; animation-timing-function: ease; }
-  @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
-  /* Fade the page in on open, once the hero photo is ready */
-  html.fade-in body { opacity: 0; }
-  html.fade-in.ready body { opacity: 1; transition: opacity .6s ease; }
-  html.fade-in.ready.instant body { transition: none; }
-  @media (prefers-reduced-motion: reduce) { html.fade-in.ready body { transition: none; } }
+  /* Splash: the Original Source wordmark on white while the page and its photo load, and again when leaving for another page */
+  #splash { display: none; }
+  html.js #splash { display: grid; place-items: center; position: fixed; inset: 0; z-index: 1000; background: #fff; color: #000; opacity: 1; transition: opacity .5s ease; }
+  html.js.loaded #splash { opacity: 0; pointer-events: none; }
+  html.js.loaded.leaving #splash { opacity: 1; pointer-events: auto; transition-duration: .3s; }
+  #splash span { font-family: var(--font); font-weight: 500; font-size: clamp(44px, 7vw, 76px); line-height: .98; letter-spacing: -.02em; }
+  @media (prefers-reduced-motion: reduce) { html.js #splash { transition: none; } }
 </style>
 <link rel="prefetch" href="/img/hero-runner-path.jpg" as="image">
-<script type="speculationrules">{"prerender":[{"where":{"href_matches":["/","/inside"]},"eagerness":"moderate"}]}</script>
 <script>
-/* Fade the page in once the hero photo has loaded (max 1.5s). Skipped when the page arrives through the page dissolve. */
+/* Splash: show the wordmark until the hero photo is ready (at least 0.45s, at most 3s), then fade it away.
+   Clicking through to another page on this site fades the wordmark back in first, so both sides match. */
 (function () {
-  var d = document.documentElement;
-  d.classList.add('fade-in');
-  function show(instant) { if (instant) d.classList.add('instant'); d.classList.add('ready'); }
-  window.addEventListener('pagereveal', function (e) { if (e.viewTransition) show(true); });
-  window.addEventListener('pageshow', function (e) { if (e.persisted) show(true); });
-  setTimeout(show, 1500);
+  var d = document.documentElement, start = performance.now(), done = false;
+  d.classList.add('js');
+  function reveal() {
+    if (done) return; done = true;
+    setTimeout(function () { d.classList.add('loaded'); }, Math.max(0, 450 - (performance.now() - start)));
+  }
+  setTimeout(reveal, 3000);
   document.addEventListener('DOMContentLoaded', function () {
     var img = document.querySelector('.hero-bg');
-    if (!img || img.complete) { requestAnimationFrame(function () { show(); }); return; }
-    img.addEventListener('load', function () { show(); });
-    img.addEventListener('error', function () { show(); });
+    var go = function () { (img.decode ? img.decode() : Promise.resolve()).catch(function () {}).then(reveal); };
+    if (!img) reveal(); else if (img.complete) go(); else { img.addEventListener('load', go); img.addEventListener('error', reveal); }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href]');
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || a.hasAttribute('download')) return;
+      var u = new URL(a.href, location.href);
+      if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search)) return;
+      e.preventDefault();
+      d.classList.add('leaving');
+      setTimeout(function () { location.href = u.href; }, 320);
+    });
   });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { d.classList.remove('leaving'); d.classList.add('loaded'); } });
 })();
 </script>
-<noscript><style>html.fade-in body { opacity: 1; }</style></noscript>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><span>Original<br>Source</span></div>
 
 <header>
   <div class="wrap">
