@@ -327,6 +327,10 @@
   @media (max-width: 600px) {
     .offers { grid-template-columns: 1fr; }
   }
+  /* Page dissolve between index and inside (browsers that support view transitions) */
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .55s; animation-timing-function: ease; }
+  @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 </style>
 </head>
 <body>
@@ -557,6 +561,29 @@
     jumpTo(setWidth() + i * step());
   });
   jumpTo(setWidth());
+})();
+</script>
+<script>
+/* Eased scroll for links to sections on this page */
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (!a || a.getAttribute('href').length < 2) return;
+    var el = document.getElementById(a.getAttribute('href').slice(1));
+    if (!el) return;
+    e.preventDefault();
+    var start = window.scrollY, end = el.getBoundingClientRect().top + start, dist = end - start;
+    var dur = Math.min(1400, Math.max(700, Math.abs(dist) * .6)), t0 = null;
+    function step(now) {
+      if (t0 === null) t0 = now;
+      var p = Math.min(1, (now - t0) / dur);
+      window.scrollTo(0, start + dist * ease(p));
+      if (p < 1) requestAnimationFrame(step); else history.replaceState(null, '', a.getAttribute('href'));
+    }
+    requestAnimationFrame(step);
+  });
 })();
 </script>
 </body>
