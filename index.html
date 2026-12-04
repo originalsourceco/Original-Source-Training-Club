@@ -331,7 +331,12 @@
   @view-transition { navigation: auto; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .55s; animation-timing-function: ease; }
   @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+  .hero { view-transition-name: hero; }
+  ::view-transition-group(hero) { animation-duration: .55s; animation-timing-function: ease; }
+  ::view-transition-old(hero), ::view-transition-new(hero) { animation-duration: .55s; animation-timing-function: ease; height: 100%; object-fit: cover; }
 </style>
+<link rel="prefetch" href="/img/inside-hero-gym.jpg" as="image">
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":["/","/inside"]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 
@@ -354,7 +359,7 @@
 
   <!-- Hero -->
   <section class="hero">
-    <img class="hero-bg" src="/img/hero-runner-path.jpg" alt="" fetchpriority="high">
+    <img class="hero-bg" src="/img/hero-runner-path.jpg" alt="" fetchpriority="high" decoding="sync">
     <div class="wrap">
       <p class="label">The path of least friction to a fitter body.</p>
       <h1>Do you wish getting and staying fit was easy and uncomplicated?</h1>
