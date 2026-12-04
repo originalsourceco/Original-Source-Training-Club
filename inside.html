@@ -63,7 +63,11 @@
   .btn:focus-visible, .nav-cta:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
   /* Hero */
-  .hero { padding: clamp(56px, 9vw, 112px) 0 clamp(40px, 6vw, 64px); }
+  .hero { position: relative; overflow: hidden; background: #000; color: #fff; border-bottom: 0; min-height: min(62vh, 620px); display: flex; align-items: flex-end; padding: clamp(96px, 14vw, 160px) 0 clamp(48px, 7vw, 80px); }
+  .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 48% 40%; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.8) 0%, rgba(0,0,0,.5) 45%, rgba(0,0,0,.3) 100%); }
+  .hero .wrap { position: relative; z-index: 1; width: 100%; }
+  .hero .label, .hero .lede { color: rgba(255,255,255,.86); }
 
   /* The service toggle */
   .switcher { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.94); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-top: 1px solid var(--grey-300); border-bottom: 1px solid var(--grey-300); }
@@ -136,6 +140,10 @@
   @media (prefers-reduced-motion: reduce) {
     .switch, .switch::after, .side { transition: none; }
   }
+  /* Page dissolve between index and inside (browsers that support view transitions) */
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .55s; animation-timing-function: ease; }
+  @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 </style>
 </head>
 <body>
@@ -149,6 +157,7 @@
 
 <main>
   <section class="hero">
+    <img class="hero-bg" src="/img/inside-hero-gym.jpg" alt="" fetchpriority="high">
     <div class="wrap">
       <p class="label">Inside the club</p>
       <h1>See exactly what you get.</h1>
