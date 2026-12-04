@@ -144,12 +144,32 @@
   @view-transition { navigation: auto; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .55s; animation-timing-function: ease; }
   @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
-  .hero { view-transition-name: hero; }
-  ::view-transition-group(hero) { animation-duration: .55s; animation-timing-function: ease; }
-  ::view-transition-old(hero), ::view-transition-new(hero) { animation-duration: .55s; animation-timing-function: ease; height: 100%; object-fit: cover; }
+  /* Fade the page in on open, once the hero photo is ready */
+  html.fade-in body { opacity: 0; }
+  html.fade-in.ready body { opacity: 1; transition: opacity .6s ease; }
+  html.fade-in.ready.instant body { transition: none; }
+  @media (prefers-reduced-motion: reduce) { html.fade-in.ready body { transition: none; } }
 </style>
 <link rel="prefetch" href="/img/hero-runner-path.jpg" as="image">
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":["/","/inside"]},"eagerness":"moderate"}]}</script>
+<script>
+/* Fade the page in once the hero photo has loaded (max 1.5s). Skipped when the page arrives through the page dissolve. */
+(function () {
+  var d = document.documentElement;
+  d.classList.add('fade-in');
+  function show(instant) { if (instant) d.classList.add('instant'); d.classList.add('ready'); }
+  window.addEventListener('pagereveal', function (e) { if (e.viewTransition) show(true); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) show(true); });
+  setTimeout(show, 1500);
+  document.addEventListener('DOMContentLoaded', function () {
+    var img = document.querySelector('.hero-bg');
+    if (!img || img.complete) { requestAnimationFrame(function () { show(); }); return; }
+    img.addEventListener('load', function () { show(); });
+    img.addEventListener('error', function () { show(); });
+  });
+})();
+</script>
+<noscript><style>html.fade-in body { opacity: 1; }</style></noscript>
 </head>
 <body>
 
